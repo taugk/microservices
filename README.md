@@ -27,7 +27,6 @@ api-data-system/
 ├── docker-compose.yml   # Orchestration seluruh container
 └── .env                 # Konfigurasi Environment global
 
----
 ```
 ## 🚀 Instalasi Cepat
 
