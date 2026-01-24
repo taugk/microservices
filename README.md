@@ -27,31 +27,6 @@ api-data-system/
 ├── docker-compose.yml   # Orchestration seluruh container
 └── .env                 # Konfigurasi Environment global
 
-## 📦 Struktur Proyek
-
-```
-
-api-data-system/
-├── docker-compose.yml
-├── .env
-├── gateway/
-│ └── src/
-├── auth-service/
-│ └── src/
-├── rbac-service/
-│ └── src/
-├── data-service/
-│ └── src/
-├── report-service/
-│ └── src/
-└── frontend/
-├── package.json
-├── tsconfig.json
-├── tailwind.config.js
-└── src/
-
-````
-
 ---
 
 ## 🚀 Instalasi Cepat
