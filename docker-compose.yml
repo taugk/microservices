@@ -1,0 +1,215 @@
+version: "3.8"
+
+services:
+  # ============ API GATEWAY ============
+  gateway:
+    build: ./gateway
+    container_name: api-gateway
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - JWT_SECRET=${JWT_SECRET}
+      - GATEWAY_SECRET=${GATEWAY_SECRET}
+      - AUTH_SERVICE_URL=http://auth-service:3001
+      - RBAC_SERVICE_URL=http://rbac-service:3002
+      - MASTER_SERVICE_URL=http://master-product-service:3003
+      - TRANSACTION_SERVICE_URL=http://transaction-service:3004
+      - MASTER_PRODUCT_SERVICE_GATEWAY=http://api-gateway:3000/api/products
+    depends_on:
+      - auth-service
+      - rbac-service
+      - master-product-service
+      - transaction-service
+    networks:
+      - microservices-network
+    restart: unless-stopped
+
+  # ============ AUTH SERVICE ============
+  auth-service:
+    build: ./auth-service
+    container_name: auth-service
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=3001
+      - DB_HOST=mysql-auth-db
+      - DB_USER=root
+      - DB_PASSWORD=${MYSQL_ROOT_PASSWORD}
+      - DB_NAME=db_auth
+      - JWT_SECRET=${JWT_SECRET}
+      - GATEWAY_SECRET=${GATEWAY_SECRET}
+    depends_on:
+      - mysql-auth-db
+    networks:
+      - microservices-network
+    restart: unless-stopped
+
+  # ============ RBAC SERVICE ============
+  rbac-service:
+    build: ./rbac-service
+    container_name: rbac-service
+    ports:
+      - "3002:3002"
+    environment:
+      - PORT=3002
+      - DB_HOST=mysql-auth-db
+      - DB_USER=root
+      - DB_PASSWORD=${MYSQL_ROOT_PASSWORD}
+      - DB_NAME=db_auth
+      - JWT_SECRET=${JWT_SECRET}
+      - GATEWAY_SECRET=${GATEWAY_SECRET}
+    depends_on:
+      - mysql-auth-db
+    networks:
+      - microservices-network
+    restart: unless-stopped
+
+  # ============ MASTER PRODUCT SERVICE ============
+  master-product-service:
+    build: ./master-service
+    container_name: master-service
+    ports:
+      - "3003:3003"
+    environment:
+      - PORT=3003
+      - DB_HOST=mysql-product-db
+      - DB_USER=root
+      - DB_PASSWORD=${MYSQL_ROOT_PASSWORD}
+      - DB_NAME=db_master_product
+      - GATEWAY_SECRET=${GATEWAY_SECRET}
+    depends_on:
+      - mysql-product-db
+    networks:
+      - microservices-network
+    restart: unless-stopped
+
+  # ============ TRANSACTION SERVICE ============
+  transaction-service:
+    build: ./transaction-service
+    container_name: transaction-service
+    ports:
+      - "3004:3004"
+    environment:
+      - PORT=3004
+      - DB_HOST=mysql-transaction-db
+      - DB_USER=root
+      - DB_PASSWORD=${MYSQL_ROOT_PASSWORD}
+      - DB_NAME=db_transaction
+      - JWT_SECRET=${JWT_SECRET}
+      - GATEWAY_SECRET=${GATEWAY_SECRET}
+    depends_on:
+      - mysql-transaction-db
+      - mysql-product-db
+      - mysql-auth-db
+    networks:
+      - microservices-network
+    restart: unless-stopped
+
+  # ============ DATABASES ============
+  mysql-auth-db:
+    image: mysql:8
+    container_name: mysql-auth-db
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+      - MYSQL_DATABASE=db_auth
+    ports:
+      - "3307:3306"
+    volumes:
+      - auth-db-data:/var/lib/mysql
+      - ./init-auth-db.sql:/docker-entrypoint-initdb.d/init-auth-db.sql
+    networks:
+      - microservices-network
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "mysqladmin",
+          "ping",
+          "-h",
+          "localhost",
+          "-u",
+          "root",
+          "-p${MYSQL_ROOT_PASSWORD}",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  mysql-product-db:
+    image: mysql:8
+    container_name: mysql-product-db
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+      - MYSQL_DATABASE=db_master_product
+    ports:
+      - "3308:3306"
+    volumes:
+      - product-db-data:/var/lib/mysql
+      - ./init-product-db.sql:/docker-entrypoint-initdb.d/init-product-db.sql
+    networks:
+      - microservices-network
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "mysqladmin",
+          "ping",
+          "-h",
+          "localhost",
+          "-u",
+          "root",
+          "-p${MYSQL_ROOT_PASSWORD}",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  mysql-transaction-db:
+    image: mysql:8
+    container_name: mysql-transaction-db
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+      - MYSQL_DATABASE=db_transaction
+    ports:
+      - "3309:3306"
+    volumes:
+      - transaction-db-data:/var/lib/mysql
+      - ./init-transaction-db.sql:/docker-entrypoint-initdb.d/init-transaction-db.sql
+    networks:
+      - microservices-network
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "mysqladmin",
+          "ping",
+          "-h",
+          "localhost",
+          "-u",
+          "root",
+          "-p${MYSQL_ROOT_PASSWORD}",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+# ================== NETWORK ==================
+networks:
+  microservices-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+
+# ================== VOLUMES ==================
+volumes:
+  auth-db-data:
+  product-db-data:
+  transaction-db-data:
