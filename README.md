@@ -1,19 +1,31 @@
-```markdown
-# API Data Management System dengan React Frontend
+# 🚀 API Data Management System
 
-## 📋 Overview
+Sistem manajemen data berbasis **Microservices** yang mengintegrasikan 4 layanan backend, API Gateway, dan frontend modern menggunakan **React, TypeScript, & Tailwind CSS**.
 
-Sistem manajemen data berbasis **microservices** yang terdiri dari 4 backend service, API Gateway, dan frontend React dengan **TypeScript & Tailwind CSS**.  
-Sistem menyediakan login user berbasis **role**, CRUD data, dan reporting.
+## 📋 Ringkasan Proyek
 
-**Default Users**:
+Sistem ini mendukung autentikasi berbasis peran (**RBAC**), operasi CRUD data, serta sistem pelaporan (reporting) yang terpusat melalui satu pintu (Gateway).
 
-| Role    | Email               | Password    |
-| ------- | ------------------- | ----------- |
-| Admin   | admin@gmail.com     | admin123    |
-| Pembeli | siti@kemenkes.go.id | password123 |
+### Kredensial Default
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| **Admin** | `admin@gmail.com` | `admin123` |
+| **Pembeli** | `siti@kemenkes.go.id` | `password123` |
 
 ---
+
+## 🏗️ Struktur Proyek
+
+```text
+api-data-system/
+├── gateway/             # Entry point utama (Port 3000)
+├── auth-service/        # Autentikasi & JWT (Port 3001)
+├── rbac-service/        # Management Role & Access (Port 3002)
+├── data-service/        # Core Data Logic & CRUD (Port 3003)
+├── report-service/      # Service Pelaporan (Port 3004)
+├── frontend/            # React + Vite + TS + Tailwind
+├── docker-compose.yml   # Orchestration seluruh container
+└── .env                 # Konfigurasi Environment global
 
 ## 📦 Struktur Proyek
 
