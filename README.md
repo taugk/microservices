@@ -28,14 +28,14 @@ api-data-system/
 └── .env                 # Konfigurasi Environment global
 
 ---
-
+```
 ## 🚀 Instalasi Cepat
 
 ### 1️⃣ Clone / Extract ZIP
 
 ```bash
 unzip api-data-system.zip
-cd api-data-system
+cd micro
 ````
 
 ### 2️⃣ Jalankan Semua Services
