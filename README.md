@@ -15,36 +15,6 @@ Sistem menyediakan login user berbasis **role**, CRUD data, dan reporting.
 
 ---
 
-## 🏗️ Arsitektur Sistem
-```
-
-┌─────────────────────────────────────────────────────────────────┐
-│ REACT FRONTEND (Port: 5173) │
-│ TypeScript + Tailwind CSS │
-└───────────────────────────┬─────────────────────────────────────┘
-│
-┌───────────────────────────▼─────────────────────────────────────┐
-│ API GATEWAY (Port: 3000) │
-│ • Routing & Load Balancing │
-│ • Authentication & Authorization │
-│ • Request Logging │
-└─┬────────────┬────────────┬────────────┬────────────────────────┘
-│ │ │ │
-┌─▼─┐ ┌──▼──┐ ┌────▼────┐ ┌───▼────┐
-│Auth│ │ RBAC│ │ Data │ │ Report │
-│3001│ │ 3002│ │ 3003 │ │ 3004 │
-└────┘ └─────┘ └─────────┘ └────────┘
-│ │ │ │
-┌─────▼──┐ ┌─────▼──┐ ┌────▼───┐ ┌─────▼──┐
-│MySQL │ │MySQL │ │MySQL │ │MySQL │
-│Auth DB │ │Auth DB │ │Data DB │ │Report DB│
-│3307 │ │3307 │ │3308 │ │3309 │
-└────────┘ └────────┘ └────────┘ └─────────┘
-
-```
-
----
-
 ## 📦 Struktur Proyek
 
 ```
