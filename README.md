@@ -131,7 +131,6 @@ docker-compose logs data-service
 - Admin: `admin@gmail.com` / `admin123`
 - Pembeli: `siti@kemenkes.go.id` / `password123`
 
-Sistem siap digunakan hanya dengan:
 
 ```bash
 docker-compose up -d
